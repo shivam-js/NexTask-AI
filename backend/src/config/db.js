@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
@@ -15,6 +16,9 @@ export async function connectDB() {
     memoryServer = await MongoMemoryServer.create();
     uri = memoryServer.getUri();
     console.log('[DB] Using in-memory MongoDB instance');
+  } else if (uri.startsWith('mongodb+srv://')) {
+    // Use public DNS resolvers so SRV lookups succeed on networks/ISPs whose default DNS blocks SRV queries
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
   }
 
   mongoose.set('strictQuery', true);
