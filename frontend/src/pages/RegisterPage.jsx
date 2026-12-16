@@ -44,7 +44,11 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 transition-colors dark:bg-slate-950 sm:px-6 lg:px-8">
+    <div className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-slate-50 px-4 py-12 transition-colors dark:bg-slate-950 sm:px-6 lg:px-8">
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-dot-grid">
+        <div className="absolute -left-20 -top-20 h-96 w-96 rounded-full bg-indigo-300/35 blur-3xl dark:bg-indigo-600/20" />
+        <div className="absolute -bottom-24 right-0 h-96 w-96 rounded-full bg-violet-300/30 blur-3xl dark:bg-violet-600/15" />
+      </div>
       <div className="absolute right-5 top-5">
         <ThemeToggle />
       </div>

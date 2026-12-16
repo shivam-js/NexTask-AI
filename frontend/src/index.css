@@ -9,6 +9,17 @@
   }
 }
 
+/* Subtle architectural dot grid for light & dark surfaces */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
 /* Sun & Moon custom micro-animations */
 @keyframes sun-spin {
   from {

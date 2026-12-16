@@ -35,10 +35,10 @@ const TYPE_STYLES = {
 
 export function AICoachPanel({ data, loading, error, onRefresh }) {
   return (
-    <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-violet-50/70 p-5 shadow-sm dark:border-indigo-500/25 dark:from-indigo-950/50 dark:via-slate-900/80 dark:to-slate-900/90 dark:shadow-lg">
+    <section className="relative overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-br from-indigo-50/90 via-white/90 to-violet-50/80 p-5 shadow-md shadow-indigo-500/5 backdrop-blur-md dark:border-indigo-500/25 dark:from-indigo-950/50 dark:via-slate-900/80 dark:to-slate-900/90 dark:shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 ring-1 ring-indigo-300 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-500/40">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25">
             <Sparkles className="h-4.5 w-4.5" />
           </div>
           <div>

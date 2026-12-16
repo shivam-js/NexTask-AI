@@ -35,12 +35,12 @@ export function TaskCard({
 
   return (
     <article
-      className={`group flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition dark:shadow-none ${
+      className={`group flex flex-col justify-between rounded-2xl border p-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg dark:shadow-none ${
         task.status === 'completed'
-          ? 'border-slate-200/80 bg-slate-50/80 opacity-85 dark:border-slate-800/60 dark:bg-slate-900/35'
+          ? 'border-slate-200/80 bg-white/60 opacity-85 dark:border-slate-800/60 dark:bg-slate-900/35'
           : overdue
-            ? 'border-rose-300 bg-white hover:border-rose-400 dark:border-rose-500/35 dark:bg-slate-900/70 dark:hover:border-rose-500/55'
-            : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800/80 dark:bg-slate-900/65 dark:hover:border-slate-700'
+            ? 'border-rose-300 bg-white/90 hover:border-rose-400 hover:shadow-rose-500/10 dark:border-rose-500/35 dark:bg-slate-900/75 dark:hover:border-rose-500/55'
+            : 'border-slate-200/90 bg-white/85 hover:border-indigo-300/80 hover:shadow-indigo-500/10 dark:border-slate-800/80 dark:bg-slate-900/70 dark:hover:border-slate-700'
       }`}
     >
       <div>
