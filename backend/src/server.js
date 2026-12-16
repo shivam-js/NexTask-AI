@@ -9,7 +9,12 @@ async function startServer() {
     await connectDB();
     server = app.listen(env.port, () => {
       console.log(`[Server] NexTask-AI API running on http://localhost:${env.port} (${env.nodeEnv})`);
-      console.log(`[AI] Provider mode: ${env.geminiApiKey ? `Gemini (${env.geminiModel})` : 'Intelligent Mock Fallback'}`);
+      const chain = [
+        env.geminiApiKey ? `Gemini (${env.geminiModel})` : null,
+        env.groqApiKey ? `Groq (${env.groqModel})` : null,
+        'Smart Mock Fallback',
+      ].filter(Boolean);
+      console.log(`[AI] Failover chain: ${chain.join(' -> ')}`);
     });
   } catch (err) {
     console.error('[Server] Failed to start:', err);

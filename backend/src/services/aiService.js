@@ -25,8 +25,83 @@ function parseJsonResponse(text) {
 }
 
 /**
- * Context-aware deterministic fallback AI service when GEMINI_API_KEY is not set
- * or when the external API is temporarily unavailable.
+ * Calls Groq's OpenAI-compatible Chat Completions API and returns parsed JSON.
+ * Used as a secondary fallback when Gemini is unconfigured or rate-limited.
+ */
+async function callGroqJson(prompt) {
+  if (!env.groqApiKey) return null;
+
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${env.groqApiKey}`,
+    },
+    body: JSON.stringify({
+      model: env.groqModel,
+      temperature: 0.4,
+      response_format: { type: 'json_object' },
+      messages: [
+        {
+          role: 'system',
+          content: 'You are NexTask-AI. Always respond with valid JSON only.',
+        },
+        { role: 'user', content: prompt },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    throw new Error(`Groq HTTP ${response.status}: ${errText.slice(0, 120)}`);
+  }
+
+  const data = await response.json();
+  const content = data?.choices?.[0]?.message?.content || '{}';
+  return parseJsonResponse(content);
+}
+
+/**
+ * Runs an ordered multi-provider AI failover chain:
+ * 1. Google Gemini (primary)
+ * 2. Groq Llama (secondary fallback)
+ * 3. Deterministic Mock AI (offline safety net)
+ */
+async function executeWithFailover(prompt, validateAndMap, mockFallback) {
+  // 1. Primary: Gemini
+  const client = getGeminiClient();
+  if (client) {
+    try {
+      const response = await client.models.generateContent({
+        model: env.geminiModel,
+        contents: prompt,
+      });
+      const parsed = parseJsonResponse(response.text || '{}');
+      const mapped = validateAndMap(parsed, 'gemini');
+      if (mapped) return mapped;
+    } catch (err) {
+      console.warn('[AI] Gemini failed, trying Groq fallback:', err.message);
+    }
+  }
+
+  // 2. Secondary: Groq
+  if (env.groqApiKey) {
+    try {
+      const parsed = await callGroqJson(prompt);
+      const mapped = validateAndMap(parsed, 'groq');
+      if (mapped) return mapped;
+    } catch (err) {
+      console.warn('[AI] Groq failed, falling back to Smart Mock AI:', err.message);
+    }
+  }
+
+  // 3. Final safety net: Smart Mock AI
+  return mockFallback();
+}
+
+/**
+ * Context-aware deterministic fallback AI service when external keys are omitted
+ * or rate-limited.
  */
 const mockAI = {
   generateDescription({ title, category = 'Work', priority = 'medium' }) {
@@ -189,143 +264,116 @@ const mockAI = {
  * Generates a structured task description and metadata suggestions.
  */
 export async function generateTaskDescription({ title, category, priority }) {
-  const client = getGeminiClient();
-  if (!client) {
-    return mockAI.generateDescription({ title, category, priority });
-  }
+  const prompt = [
+    'You are NexTask-AI, an expert productivity assistant.',
+    `Task title: "${title}"`,
+    category ? `Current category: ${category}` : '',
+    priority ? `Current priority: ${priority}` : '',
+    `Allowed categories: ${TASK_CATEGORIES.join(', ')}`,
+    `Allowed priorities: ${TASK_PRIORITIES.join(', ')}`,
+    'Return ONLY valid JSON with keys:',
+    '- description (string, 2-3 concise sentences explaining objective, scope, and definition of done)',
+    '- suggestedCategory (one of allowed categories)',
+    '- suggestedPriority (one of allowed priorities)',
+    '- estimatedMinutes (number between 15 and 480)',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
-  try {
-    const prompt = [
-      'You are NexTask-AI, an expert productivity assistant.',
-      `Task title: "${title}"`,
-      category ? `Current category: ${category}` : '',
-      priority ? `Current priority: ${priority}` : '',
-      `Allowed categories: ${TASK_CATEGORIES.join(', ')}`,
-      `Allowed priorities: ${TASK_PRIORITIES.join(', ')}`,
-      'Return ONLY valid JSON with keys:',
-      '- description (string, 2-3 concise sentences explaining objective, scope, and definition of done)',
-      '- suggestedCategory (one of allowed categories)',
-      '- suggestedPriority (one of allowed priorities)',
-      '- estimatedMinutes (number between 15 and 480)',
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    const response = await client.models.generateContent({
-      model: env.geminiModel,
-      contents: prompt,
-    });
-
-    const parsed = parseJsonResponse(response.text || '{}');
-    return {
-      description: String(parsed.description || '').trim() || mockAI.generateDescription({ title }).description,
-      suggestedCategory: TASK_CATEGORIES.includes(parsed.suggestedCategory)
-        ? parsed.suggestedCategory
-        : category || 'Work',
-      suggestedPriority: TASK_PRIORITIES.includes(parsed.suggestedPriority)
-        ? parsed.suggestedPriority
-        : priority || 'medium',
-      estimatedMinutes: Number(parsed.estimatedMinutes) || 45,
-      provider: 'gemini',
-    };
-  } catch (err) {
-    console.warn('[AI] Gemini generateDescription failed, falling back to mockAI:', err.message);
-    return mockAI.generateDescription({ title, category, priority });
-  }
+  return executeWithFailover(
+    prompt,
+    (parsed, provider) => {
+      const desc = String(parsed?.description || '').trim();
+      if (!desc) return null;
+      return {
+        description: desc,
+        suggestedCategory: TASK_CATEGORIES.includes(parsed.suggestedCategory)
+          ? parsed.suggestedCategory
+          : category || 'Work',
+        suggestedPriority: TASK_PRIORITIES.includes(parsed.suggestedPriority)
+          ? parsed.suggestedPriority
+          : priority || 'medium',
+        estimatedMinutes: Number(parsed.estimatedMinutes) || 45,
+        provider,
+      };
+    },
+    () => mockAI.generateDescription({ title, category, priority })
+  );
 }
 
 /**
  * Breaks a task down into 4-6 concrete actionable subtasks.
  */
 export async function breakdownTaskIntoSteps({ title, description, category }) {
-  const client = getGeminiClient();
-  if (!client) {
-    return mockAI.breakdownTask({ title, description, category });
-  }
+  const prompt = [
+    'You are NexTask-AI, an expert productivity assistant.',
+    'Break down this task into 4 to 6 concrete, ordered, actionable subtasks.',
+    `Title: "${title}"`,
+    description ? `Description: "${description}"` : '',
+    category ? `Category: ${category}` : '',
+    'Return ONLY valid JSON with key "steps": an array of short actionable strings (each under 140 chars).',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
-  try {
-    const prompt = [
-      'You are NexTask-AI, an expert productivity assistant.',
-      `Break down this task into 4 to 6 concrete, ordered, actionable subtasks.`,
-      `Title: "${title}"`,
-      description ? `Description: "${description}"` : '',
-      category ? `Category: ${category}` : '',
-      'Return ONLY valid JSON with key "steps": an array of short actionable strings (each under 140 chars).',
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    const response = await client.models.generateContent({
-      model: env.geminiModel,
-      contents: prompt,
-    });
-
-    const parsed = parseJsonResponse(response.text || '{}');
-    const rawSteps = Array.isArray(parsed.steps) ? parsed.steps : [];
-    const cleanSteps = rawSteps
-      .map((s) => String(s).trim())
-      .filter(Boolean)
-      .slice(0, 6);
-
-    if (cleanSteps.length === 0) {
-      return mockAI.breakdownTask({ title, description, category });
-    }
-
-    return {
-      steps: cleanSteps.map((step) => ({ title: step, completed: false })),
-      provider: 'gemini',
-    };
-  } catch (err) {
-    console.warn('[AI] Gemini breakdownTask failed, falling back to mockAI:', err.message);
-    return mockAI.breakdownTask({ title, description, category });
-  }
+  return executeWithFailover(
+    prompt,
+    (parsed, provider) => {
+      const rawSteps = Array.isArray(parsed?.steps) ? parsed.steps : [];
+      const cleanSteps = rawSteps
+        .map((s) => String(s).trim())
+        .filter(Boolean)
+        .slice(0, 6);
+      if (cleanSteps.length === 0) return null;
+      return {
+        steps: cleanSteps.map((step) => ({ title: step, completed: false })),
+        provider,
+      };
+    },
+    () => mockAI.breakdownTask({ title, description, category })
+  );
 }
 
 /**
  * Analyzes the user's current tasks and produces prioritized productivity suggestions.
  */
 export async function getProductivitySuggestions(tasks) {
-  const client = getGeminiClient();
-  if (!client || tasks.length === 0) {
+  if (tasks.length === 0) {
     return mockAI.generateCoachSuggestions(tasks);
   }
 
-  try {
-    const compactTasks = tasks.slice(0, 25).map((t) => ({
-      id: String(t._id),
-      title: t.title,
-      priority: t.priority,
-      status: t.status,
-      category: t.category,
-      dueDate: t.dueDate ? new Date(t.dueDate).toISOString().slice(0, 10) : null,
-    }));
+  const compactTasks = tasks.slice(0, 25).map((t) => ({
+    id: String(t._id),
+    title: t.title,
+    priority: t.priority,
+    status: t.status,
+    category: t.category,
+    dueDate: t.dueDate ? new Date(t.dueDate).toISOString().slice(0, 10) : null,
+  }));
 
-    const prompt = [
-      'You are NexTask-AI, an executive productivity coach.',
-      `Today is ${new Date().toISOString().slice(0, 10)}.`,
-      `Analyze these user tasks: ${JSON.stringify(compactTasks)}`,
-      'Return ONLY valid JSON with:',
-      '- summary (string, 1 concise sentence summarizing workload)',
-      '- suggestions (array of 3-4 objects with keys: type ("warning"|"priority"|"efficiency"|"momentum"|"insight"), title (short), detail (1-2 actionable sentences), optional taskId)',
-    ].join('\n');
+  const prompt = [
+    'You are NexTask-AI, an executive productivity coach.',
+    `Today is ${new Date().toISOString().slice(0, 10)}.`,
+    `Analyze these user tasks: ${JSON.stringify(compactTasks)}`,
+    'Return ONLY valid JSON with:',
+    '- summary (string, 1 concise sentence summarizing workload)',
+    '- suggestions (array of 3-4 objects with keys: type ("warning"|"priority"|"efficiency"|"momentum"|"insight"), title (short), detail (1-2 actionable sentences), optional taskId)',
+  ].join('\n');
 
-    const response = await client.models.generateContent({
-      model: env.geminiModel,
-      contents: prompt,
-    });
-
-    const parsed = parseJsonResponse(response.text || '{}');
-    if (!Array.isArray(parsed.suggestions) || parsed.suggestions.length === 0) {
-      return mockAI.generateCoachSuggestions(tasks);
-    }
-
-    return {
-      summary: String(parsed.summary || '').trim() || mockAI.generateCoachSuggestions(tasks).summary,
-      suggestions: parsed.suggestions.slice(0, 4),
-      provider: 'gemini',
-    };
-  } catch (err) {
-    console.warn('[AI] Gemini getProductivitySuggestions failed, falling back to mockAI:', err.message);
-    return mockAI.generateCoachSuggestions(tasks);
-  }
+  return executeWithFailover(
+    prompt,
+    (parsed, provider) => {
+      if (!Array.isArray(parsed?.suggestions) || parsed.suggestions.length === 0) {
+        return null;
+      }
+      return {
+        summary:
+          String(parsed.summary || '').trim() ||
+          mockAI.generateCoachSuggestions(tasks).summary,
+        suggestions: parsed.suggestions.slice(0, 4),
+        provider,
+      };
+    },
+    () => mockAI.generateCoachSuggestions(tasks)
+  );
 }

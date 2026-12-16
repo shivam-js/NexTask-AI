@@ -52,7 +52,7 @@ flowchart LR
 1. **Modular Monorepo Layout (`frontend/` + `backend/`)**: Keeps client and server cleanly separated with independent `package.json` and `.env.example` files while sharing root convenience scripts.
 2. **Schema-First Request Validation with Zod**: All incoming bodies and query parameters are validated at the route boundary via `validate(schema, source)`, returning structured field-level 400 errors before hitting controllers.
 3. **User-Scoped Data Isolation**: Every task query and mutation filters by `{ _id, user: req.user._id }` so authenticated users can never read or modify another user's tasks.
-4. **Resilient AI Service Layer**: `aiService.js` wraps `@google/genai` with JSON extraction and automatic fallback to `mockAI` on missing keys or transient API failures, ensuring zero broken UI states.
+4. **Resilient Multi-Provider AI Failover Chain**: `aiService.js` executes an ordered failover chain — **Google Gemini (`gemini-3.5-flash-lite`) → Groq (`llama-3.3-70b-versatile`) → Smart Mock AI** — automatically switching providers on rate limits (`429`), expired free tiers, or missing keys so the UI never breaks.
 5. **In-Memory MongoDB Option for Zero-Friction Testing**: Automated integration tests (`backend/tests/api.test.js`) and optional local dev (`USE_IN_MEMORY_DB=true`) run against `mongodb-memory-server` without requiring a local `mongod` daemon.
 
 ---
@@ -139,7 +139,7 @@ JWT_SECRET=your_strong_random_secret_here
 JWT_EXPIRES_IN=7d
 CORS_ORIGIN=http://localhost:5173
 GEMINI_API_KEY= # Optional: leave blank to use Mock AI fallback
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ### 4. Run the Application

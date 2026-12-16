@@ -38,11 +38,18 @@ if (env.nodeEnv !== 'test') {
 
 // Health check
 app.get('/api/health', (_req, res) => {
+  const aiChain = [
+    env.geminiApiKey ? 'gemini' : null,
+    env.groqApiKey ? 'groq' : null,
+    'mock',
+  ].filter(Boolean);
+
   res.status(200).json({
     success: true,
     service: 'NexTask-AI API',
     status: 'healthy',
-    aiMode: env.geminiApiKey ? 'gemini' : 'mock',
+    aiMode: aiChain[0],
+    aiFallbackChain: aiChain,
     timestamp: new Date().toISOString(),
   });
 });

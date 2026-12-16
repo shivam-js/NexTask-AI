@@ -40,7 +40,11 @@ export function AICoachPanel({ data, loading, error, onRefresh }) {
               <h2 className="text-sm font-bold text-white">AI Productivity Coach</h2>
               {data?.provider && (
                 <span className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
-                  {data.provider === 'gemini' ? 'Gemini AI' : 'Smart Engine'}
+                  {data.provider === 'gemini'
+                    ? 'Gemini AI'
+                    : data.provider === 'groq'
+                      ? 'Groq AI'
+                      : 'Smart Engine'}
                 </span>
               )}
             </div>
