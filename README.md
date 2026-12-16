@@ -2,7 +2,9 @@
 
 > **From To-Do to Done. Intelligently.**
 
-A modern, full-stack, AI-powered Task & Productivity Management System built with **React.js**, **Node.js**, **Express.js**, **MongoDB**, and **Google Gemini AI** (with a deterministic, context-aware Mock AI fallback).
+**Live Demo:** [https://nextask-ai-orpin.vercel.app](https://nextask-ai-orpin.vercel.app)
+
+A modern, full-stack, AI-powered Task & Productivity Management System built with **React.js**, **Node.js**, **Express.js**, **MongoDB**, and **Google Gemini AI** (with a Groq + Smart Mock AI failover chain).
 
 Developed as part of the Practical Assignment for **Graduate Software Engineer Trainee (Full-Stack & AI Engineering)** at **[SyncSaS Technologies](https://github.com/SyncSas)**.
 
