@@ -37,6 +37,7 @@ export const authApi = {
   register: (payload) => apiClient.post('/auth/register', payload).then((r) => r.data),
   login: (payload) => apiClient.post('/auth/login', payload).then((r) => r.data),
   me: () => apiClient.get('/auth/me').then((r) => r.data),
+  deleteAccount: () => apiClient.delete('/auth/me').then((r) => r.data),
 };
 
 export const taskApi = {

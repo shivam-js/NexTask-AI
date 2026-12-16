@@ -9,10 +9,10 @@ export function ProgressCharts({ stats }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {/* Status Breakdown */}
-      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/60 dark:shadow-none">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">Workflow Progress</h3>
-          <span className="text-xs text-slate-400">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Workflow Progress</h3>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             Subtasks: {subtaskDone}/{subtaskTotal} ({subtaskRate}%)
           </span>
         </div>
@@ -26,17 +26,17 @@ export function ProgressCharts({ stats }) {
                 ? 'bg-emerald-500'
                 : s.value === 'in_progress'
                   ? 'bg-indigo-500'
-                  : 'bg-slate-500';
+                  : 'bg-slate-400 dark:bg-slate-500';
 
             return (
               <div key={s.value}>
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-300">{s.label}</span>
-                  <span className="text-slate-400">
+                  <span className="font-medium text-slate-700 dark:text-slate-300">{s.label}</span>
+                  <span className="text-slate-500 dark:text-slate-400">
                     {count} ({pct}%)
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                     style={{ width: `${pct}%` }}
@@ -49,10 +49,10 @@ export function ProgressCharts({ stats }) {
       </div>
 
       {/* Priority Distribution */}
-      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/60 dark:shadow-none">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">Priority Distribution</h3>
-          <span className="text-xs text-slate-400">{total} total tasks</span>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Priority Distribution</h3>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{total} total tasks</span>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -62,14 +62,14 @@ export function ProgressCharts({ stats }) {
             return (
               <div
                 key={p.value}
-                className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/60 p-3.5"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60"
               >
                 <span className={`inline-flex w-fit rounded-md border px-2 py-0.5 text-[11px] font-semibold ${p.badge}`}>
                   {p.label}
                 </span>
                 <div className="mt-3">
-                  <p className="text-2xl font-bold text-white">{count}</p>
-                  <p className="text-[11px] text-slate-400">{pct}% of workload</p>
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white">{count}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{pct}% of workload</p>
                 </div>
               </div>
             );

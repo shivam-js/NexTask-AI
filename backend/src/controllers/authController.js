@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
+import { Task } from '../models/Task.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -70,5 +71,19 @@ export const getMe = asyncHandler(async (req, res) => {
     data: {
       user: req.user,
     },
+  });
+});
+
+/**
+ * DELETE /api/auth/me
+ * Permanently deletes the authenticated user's account and all their tasks.
+ */
+export const deleteMe = asyncHandler(async (req, res) => {
+  await Task.deleteMany({ user: req.user._id });
+  await User.findByIdAndDelete(req.user._id);
+
+  res.status(200).json({
+    success: true,
+    message: 'Account and all associated tasks deleted successfully',
   });
 });

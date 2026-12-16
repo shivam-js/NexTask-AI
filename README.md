@@ -94,6 +94,7 @@ Full endpoint specifications, request/response payloads, and error formats are d
 | `POST` | `/api/auth/register` | Public | Register a new user & issue JWT |
 | `POST` | `/api/auth/login` | Public | Authenticate user & issue JWT |
 | `GET` | `/api/auth/me` | Bearer | Get current user profile |
+| `DELETE` | `/api/auth/me` | Bearer | Delete user account & all tasks |
 | `GET` | `/api/tasks` | Bearer | List tasks (search, filter, sort, paginate) |
 | `GET` | `/api/tasks/stats` | Bearer | Aggregated task & subtask statistics |
 | `POST` | `/api/tasks` | Bearer | Create a new task |

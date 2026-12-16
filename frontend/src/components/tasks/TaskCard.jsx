@@ -35,12 +35,12 @@ export function TaskCard({
 
   return (
     <article
-      className={`group flex flex-col justify-between rounded-2xl border p-5 transition ${
+      className={`group flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition dark:shadow-none ${
         task.status === 'completed'
-          ? 'border-slate-800/60 bg-slate-900/35 opacity-85'
+          ? 'border-slate-200/80 bg-slate-50/80 opacity-85 dark:border-slate-800/60 dark:bg-slate-900/35'
           : overdue
-            ? 'border-rose-500/35 bg-slate-900/70 hover:border-rose-500/55'
-            : 'border-slate-800/80 bg-slate-900/65 hover:border-slate-700'
+            ? 'border-rose-300 bg-white hover:border-rose-400 dark:border-rose-500/35 dark:bg-slate-900/70 dark:hover:border-rose-500/55'
+            : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800/80 dark:bg-slate-900/65 dark:hover:border-slate-700'
       }`}
     >
       <div>
@@ -53,12 +53,12 @@ export function TaskCard({
             <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.badge}`}>
               {statusMeta.label}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/70 px-2 py-0.5 text-[11px] font-medium text-slate-300">
-              <Tag className="h-3 w-3 text-slate-400" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300">
+              <Tag className="h-3 w-3 text-slate-500 dark:text-slate-400" />
               {task.category}
             </span>
             {task.aiGenerated && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+              <span className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
                 <Sparkles className="h-2.5 w-2.5" />
                 AI
               </span>
@@ -70,7 +70,7 @@ export function TaskCard({
               type="button"
               onClick={() => onEdit(task)}
               title="Edit task"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-indigo-300 cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-slate-800 dark:hover:text-indigo-300 cursor-pointer"
             >
               <Edit3 className="h-4 w-4" />
             </button>
@@ -78,7 +78,7 @@ export function TaskCard({
               type="button"
               onClick={() => onDelete(task._id)}
               title="Delete task"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300 cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -88,28 +88,30 @@ export function TaskCard({
         {/* Title & Description */}
         <h3
           className={`text-base font-semibold leading-snug ${
-            task.status === 'completed' ? 'text-slate-400 line-through' : 'text-white'
+            task.status === 'completed'
+              ? 'text-slate-400 line-through'
+              : 'text-slate-900 dark:text-white'
           }`}
         >
           {task.title}
         </h3>
 
         {task.description && (
-          <p className="mt-2 line-clamp-3 whitespace-pre-line text-xs leading-relaxed text-slate-400">
+          <p className="mt-2 line-clamp-3 whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             {task.description}
           </p>
         )}
 
         {/* Subtasks Checklist */}
         {subtasks.length > 0 && (
-          <div className="mt-4 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/80 dark:bg-slate-950/60">
             <div className="mb-2 flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-slate-300">Action Steps</span>
-              <span className="text-slate-400">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">Action Steps</span>
+              <span className="text-slate-500 dark:text-slate-400">
                 {completedSubtasks}/{subtasks.length} ({subtaskPct}%)
               </span>
             </div>
-            <div className="mb-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="mb-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
                 className="h-full rounded-full bg-indigo-500 transition-all duration-300"
                 style={{ width: `${subtaskPct}%` }}
@@ -121,16 +123,18 @@ export function TaskCard({
                   <button
                     type="button"
                     onClick={() => onToggleSubtask(task, idx)}
-                    className="flex w-full items-start gap-2 text-left text-xs transition hover:text-white cursor-pointer"
+                    className="flex w-full items-start gap-2 text-left text-xs transition hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   >
                     {sub.completed ? (
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
                     ) : (
-                      <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+                      <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                     )}
                     <span
                       className={
-                        sub.completed ? 'text-slate-500 line-through' : 'text-slate-300'
+                        sub.completed
+                          ? 'text-slate-400 line-through dark:text-slate-500'
+                          : 'text-slate-700 dark:text-slate-300'
                       }
                     >
                       {sub.title}
@@ -144,12 +148,12 @@ export function TaskCard({
       </div>
 
       {/* Footer: Deadline & Quick Status Switch */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-800/80">
         <div className="flex items-center gap-1.5 text-xs">
           {task.dueDate ? (
             <span
               className={`inline-flex items-center gap-1 font-medium ${
-                overdue ? 'text-rose-400' : 'text-slate-400'
+                overdue ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               <Calendar className="h-3.5 w-3.5" />
@@ -157,7 +161,7 @@ export function TaskCard({
               {overdue && ' (Overdue)'}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-slate-500">
+            <span className="inline-flex items-center gap-1 text-slate-400 dark:text-slate-500">
               <Clock className="h-3.5 w-3.5" />
               No deadline
             </span>
@@ -168,7 +172,7 @@ export function TaskCard({
           aria-label="Change task status"
           value={task.status}
           onChange={(e) => onStatusChange(task._id, e.target.value)}
-          className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-200 outline-none focus:border-indigo-500 cursor-pointer"
+          className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 outline-none focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 cursor-pointer"
         >
           {TASK_STATUSES.map((s) => (
             <option key={s.value} value={s.value}>

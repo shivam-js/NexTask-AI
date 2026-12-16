@@ -69,6 +69,9 @@ Authenticates an existing user.
 ### `GET /api/auth/me` *(Protected)*
 Returns the authenticated user's profile.
 
+### `DELETE /api/auth/me` *(Protected)*
+Permanently deletes the authenticated user's account and all associated tasks.
+
 ---
 
 ## 3. Tasks *(All Protected)*

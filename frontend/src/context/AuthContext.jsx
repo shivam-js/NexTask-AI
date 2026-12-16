@@ -59,8 +59,13 @@ export function AuthProvider({ children }) {
     return res.data.user;
   };
 
+  const deleteAccount = async () => {
+    await authApi.deleteAccount();
+    logout();
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   );

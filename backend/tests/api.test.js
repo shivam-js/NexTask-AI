@@ -193,4 +193,27 @@ describe('NexTask-AI Backend API Integration Tests', () => {
       assert.ok(Array.isArray(res.body.data.suggestions));
     });
   });
+
+  describe('Account Deletion', () => {
+    it('deletes user account and all associated tasks', async () => {
+      // Create a task for user B first
+      const taskRes = await request(app)
+        .post('/api/tasks')
+        .set('Authorization', `Bearer ${userBToken}`)
+        .send({ title: 'Temporary task before account deletion' });
+      assert.equal(taskRes.status, 201);
+
+      const delRes = await request(app)
+        .delete('/api/auth/me')
+        .set('Authorization', `Bearer ${userBToken}`);
+      assert.equal(delRes.status, 200);
+      assert.equal(delRes.body.success, true);
+
+      // Token should now be rejected since user no longer exists
+      const meRes = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${userBToken}`);
+      assert.equal(meRes.status, 401);
+    });
+  });
 });
